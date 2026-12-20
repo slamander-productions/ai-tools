@@ -27,6 +27,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\claude-usage-bar\Inst
 
 Die Befehle (PowerShell) funktionieren aus jedem Ordner und können beliebig oft ausgeführt werden (erneut ausführen = aktualisieren). Install.ps1 kopiert die Dateien nach `%LOCALAPPDATA%\ClaudeUsageBar\app`, richtet den Autostart ein und startet die Leiste.
 
+## Tray-Icons
+
+Zusätzlich zur Leiste zeigt das Tool zwei Icons im Infobereich der Taskleiste: **Quadrat = 5-Stunden-Session**, **Kreis = Woche**, jeweils mit der Prozentzahl und der gleichen Ampelfarbe wie die Balken. Die Icons überlagern kein Vollbild. Ein Linksklick blendet die Leiste ein oder aus, per Rechtsklick-Menü lassen sich Leiste und Icons einzeln abschalten.
+
+Windows 11 legt neue Icons zunächst hinter den Pfeil (`^`) im Infobereich. Zum dauerhaften Anzeigen ziehst du sie einmal aus dem Pfeil-Menü in die Taskleiste.
+
 ## Nutzung
 
 - **Ziehen** mit der linken Maustaste: Leiste verschieben (Position wird gemerkt)

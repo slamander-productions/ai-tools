@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7
+- Zwei Tray-Icons (5h als Quadrat, Woche als Kreis) mit Prozentzahl und Ampelfarbe, Klick blendet die Leiste ein/aus.
+- Menue: "Leiste anzeigen" und "Tray-Icons anzeigen" (werden gespeichert).
+
 ## 1.0.6
 - Vollbild-Erkennung ueber Windows (SHQueryUserNotificationState) zusaetzlich zur eigenen Pruefung.
 - Leiste wird nur noch nach oben geholt, wenn noetig (nicht mehr jede Sekunde).

@@ -7,6 +7,7 @@ using System; using System.Runtime.InteropServices;
 public static class Win {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
   [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);
+  [DllImport("user32.dll")] public static extern bool DestroyIcon(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out WinRect r);
@@ -31,7 +32,13 @@ $MIN_INTERVAL = 30
 $script:interval = 60
 if (Test-Path $cfgFile) { try { $script:interval = [int](Get-Content $cfgFile -Raw | ConvertFrom-Json).intervalSeconds } catch {} }
 $script:interval = [math]::Max($MIN_INTERVAL, $script:interval)
-function Save-Config { @{ intervalSeconds = $script:interval } | ConvertTo-Json | Set-Content $cfgFile }
+$script:showBar = $true; $script:showTray = $true
+if (Test-Path $cfgFile) { try {
+    $c = Get-Content $cfgFile -Raw | ConvertFrom-Json
+    if ($null -ne $c.showBar)  { $script:showBar  = [bool]$c.showBar }
+    if ($null -ne $c.showTray) { $script:showTray = [bool]$c.showTray }
+} catch {} }
+function Save-Config { @{ intervalSeconds = $script:interval; showBar = $script:showBar; showTray = $script:showTray } | ConvertTo-Json | Set-Content $cfgFile }
 
 function ToUtc($v) {
     if ($v -is [datetime]) { return $v.ToUniversalTime() }
@@ -233,6 +240,64 @@ $form.Add_MouseMove({ param($s, $e) if ($script:drag) {
     $form.Location = New-Object Drawing.Point(($form.Left + $e.X - $script:drag.X), ($form.Top + $e.Y - $script:drag.Y)) } })
 $form.Add_MouseUp({ if ($script:drag) { $script:drag = $null; "$($form.Left),$($form.Top)" | Set-Content $posFile } })
 
+# Zwei Tray-Icons (5h = Quadrat, Woche = Kreis) mit der Prozentzahl, gleiche Ampelfarben wie die Balken
+function Get-StateColor($w) {
+    $used = [math]::Max(0, [math]::Min(100, $w.used)); $el = Elapsed $w
+    if ($used -le $el) { [Drawing.Color]::FromArgb(46, 160, 90) }
+    elseif ($used -le $el + 10) { [Drawing.Color]::FromArgb(200, 150, 20) }
+    else { [Drawing.Color]::FromArgb(210, 60, 50) }
+}
+function New-TrayIcon($text, $color, $round) {
+    $bmp = New-Object Drawing.Bitmap 32, 32
+    $g = [Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
+    $g.Clear([Drawing.Color]::Transparent)
+    $br = New-Object Drawing.SolidBrush($color)
+    if ($round) { $g.FillEllipse($br, 0, 0, 31, 31) } else { $g.FillRectangle($br, 0, 0, 32, 32) }
+    $size = if ($text.Length -ge 3) { 13 } else { 18 }
+    $font = New-Object Drawing.Font('Segoe UI', $size, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)
+    $sf = New-Object Drawing.StringFormat; $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
+    $g.DrawString($text, $font, [Drawing.Brushes]::White, (New-Object Drawing.RectangleF(0, 1, 32, 32)), $sf)
+    $g.Dispose()
+    $h = $bmp.GetHicon()
+    $ico = [Drawing.Icon]::FromHandle($h).Clone()
+    [void][Win]::DestroyIcon($h); $bmp.Dispose()
+    return $ico
+}
+$script:tray = @{}
+foreach ($k in 'five', 'week') {
+    $n = New-Object Windows.Forms.NotifyIcon
+    $n.Text = 'Claude Usage Bar'
+    $script:tray[$k] = @{ icon = $n; key = '' }
+}
+$script:tray.five.round = $false; $script:tray.week.round = $true
+$script:tray.five.label = '5h-Session'; $script:tray.week.label = 'Woche'
+function Update-Tray {
+    foreach ($k in 'five', 'week') {
+        $t = $script:tray[$k]; $n = $t.icon
+        if (-not $script:showTray) { $n.Visible = $false; continue }
+        if (-not $script:data) { continue }
+        $w = $script:data[$k]
+        $used = [int][math]::Round([math]::Max(0, [math]::Min(100, $w.used)))
+        $col = Get-StateColor $w
+        $key = "$used|$($col.ToArgb())"
+        if ($t.key -ne $key) {
+            $old = $n.Icon
+            $n.Icon = New-TrayIcon ([string]$used) $col $t.round
+            if ($old) { $old.Dispose() }
+            $t.key = $key
+        }
+        $n.Text = ("{0}: {1}% verbraucht, {2:0}% der Zeit um" -f $t.label, $used, (Elapsed $w))
+        $n.Visible = $true
+    }
+}
+foreach ($k in 'five', 'week') { $script:tray[$k].icon.Add_MouseClick({ param($s, $e) if ($e.Button -eq 'Left') { Set-BarVisible (-not $script:showBar) } }) }
+function Set-BarVisible($v) {
+    $script:showBar = $v; Save-Config
+    if (-not $v) { [void][Win]::ShowWindow($form.Handle, 0); $script:hidden = $true } else { $script:hidden = $false; Keep-OnTop }
+    $miBar.Checked = $v
+}
+
 $menu = New-Object Windows.Forms.ContextMenuStrip
 $null = $menu.Items.Add('Jetzt aktualisieren', $null, { $script:backoff = 0; $script:nextFetch = [datetime]::MinValue })
 
@@ -250,6 +315,14 @@ foreach ($s in 30, 60, 120, 300, 600) {
     $null = $sub.DropDownItems.Add($it)
 }
 $null = $menu.Items.Add($sub)
+$miBar = New-Object Windows.Forms.ToolStripMenuItem('Leiste anzeigen')
+$miBar.Checked = $script:showBar
+$miBar.Add_Click({ Set-BarVisible (-not $script:showBar) })
+$null = $menu.Items.Add($miBar)
+$miTray = New-Object Windows.Forms.ToolStripMenuItem('Tray-Icons anzeigen')
+$miTray.Checked = $script:showTray
+$miTray.Add_Click({ $script:showTray = -not $script:showTray; $miTray.Checked = $script:showTray; Save-Config; Update-Tray })
+$null = $menu.Items.Add($miTray)
 
 $lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'ClaudeUsageBar.lnk'
 $auto = New-Object Windows.Forms.ToolStripMenuItem('Mit Windows starten')
@@ -277,6 +350,7 @@ $null = $menu.Items.Add("Auf Updates pruefen (v$version)", $null, {
 })
 $null = $menu.Items.Add('Beenden', $null, { $form.Close() })
 $form.ContextMenuStrip = $menu
+foreach ($k in 'five', 'week') { $script:tray[$k].icon.ContextMenuStrip = $menu }
 
 # Ein Takt pro Sekunde: Abruf anstossen/abholen, Zeit-Marker weiterruecken, oben halten
 $timer = New-Object Windows.Forms.Timer
@@ -285,7 +359,10 @@ $timer.Add_Tick({
     if ($script:job -and $script:job.handle.IsCompleted) { Finish-Fetch }
     if (-not $script:job -and (Get-Date) -ge $script:nextFetch) { Start-Fetch }
     Update-Tip
-    if (Test-Fullscreen) {
+    Update-Tray
+    if (-not $script:showBar) {
+        if (-not $script:hidden) { [void][Win]::ShowWindow($form.Handle, 0); $script:hidden = $true }
+    } elseif (Test-Fullscreen) {
         if (-not $script:hidden) { [void][Win]::ShowWindow($form.Handle, 0); $script:hidden = $true }
     } else {
         # Nur nach oben holen, wenn noetig: nicht mehr topmost oder Taskleiste/Startmenue war zuletzt aktiv.
@@ -297,8 +374,11 @@ $timer.Add_Tick({
     }
     $form.Invalidate()
 })
-$form.Add_FormClosed({ $timer.Stop(); if ($script:job) { $script:job.ps.Stop() } })
+$form.Add_FormClosed({
+    $timer.Stop(); if ($script:job) { $script:job.ps.Stop() }
+    foreach ($k in 'five', 'week') { $script:tray[$k].icon.Visible = $false; $script:tray[$k].icon.Dispose() }
+})
 $timer.Start()
 
-$form.Add_Shown({ Keep-OnTop })
+$form.Add_Shown({ if ($script:showBar) { Keep-OnTop } else { [void][Win]::ShowWindow($form.Handle, 0); $script:hidden = $true } })
 [Windows.Forms.Application]::Run($form)
