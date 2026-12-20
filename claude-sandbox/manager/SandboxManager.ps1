@@ -463,16 +463,16 @@ $lblCmd = New-Object System.Windows.Forms.Label; $lblCmd.Text = 'Start-Befehl:';
 $cbCmd = New-Object System.Windows.Forms.ComboBox; $cbCmd.Location = '95,42'; $cbCmd.Width = 150; [void]$cbCmd.Items.AddRange(@('claude', 'codex', 'gemini', 'bash')); $gbDet.Controls.Add($cbCmd)
 $btnStart = New-Btn 'Starten' 255 40 80; $gbDet.Controls.Add($btnStart)
 $btnStop = New-Btn 'Beenden' 340 40 80; $gbDet.Controls.Add($btnStop)
-$btnTools = New-Btn 'Werkzeuge installieren/aktualisieren...' 425 40 190; $btnTools.Anchor = 'Top,Right'; $gbDet.Controls.Add($btnTools)
+$btnTools = New-Btn 'Werkzeuge installieren...' 425 40 190; $btnTools.Anchor = 'Top,Right'; $gbDet.Controls.Add($btnTools)
 
-$lblMounts = New-Object System.Windows.Forms.Label; $lblMounts.Text = 'Dauerhaft eingehängte Windows-Ordner (Haken = eingehängt bei jedem Start):'; $lblMounts.Location = '10,80'; $lblMounts.AutoSize = $true; $gbDet.Controls.Add($lblMounts)
-$tree = New-Object System.Windows.Forms.TreeView; $tree.Location = '10,102'; $tree.Size = '600,250'; $tree.CheckBoxes = $true; $tree.Anchor = 'Top,Bottom,Left,Right'; $tree.HideSelection = $false; $gbDet.Controls.Add($tree)
+$lblMounts = New-Object System.Windows.Forms.Label; $lblMounts.Text = 'Dauerhaft eingehängte Windows-Ordner (Haken = eingehängt bei jedem Start)'; $lblMounts.Location = '10,82'; $lblMounts.AutoSize = $true; $gbDet.Controls.Add($lblMounts)
+$tree = New-Object System.Windows.Forms.TreeView; $tree.Location = '10,104'; $tree.Size = '600,248'; $tree.CheckBoxes = $true; $tree.Anchor = 'Top,Bottom,Left,Right'; $tree.HideSelection = $false; $gbDet.Controls.Add($tree)
 $btnPlus = New-Btn '+ Ordner' 10 360 90; $btnPlus.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnPlus)
 $btnMinus = New-Btn '- Entfernen' 106 360 90; $btnMinus.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnMinus)
 $btnRo = New-Btn 'Schreibschutz' 202 360 100; $btnRo.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnRo)
-$btnImp = New-Btn 'Mounts einlesen' 298 360 110; $btnImp.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnImp)
+$btnImp = New-Btn 'Mounts einlesen' 308 360 110; $btnImp.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnImp)
 $btnApply = New-Btn 'Übernehmen' 514 360 96; $btnApply.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnApply)
-$btnDel = New-Btn 'Löschen...' 416 360 94; $btnDel.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnDel)
+$btnDel = New-Btn 'Löschen...' 424 360 80; $btnDel.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnDel)
 
 # Protokoll
 $script:LogBox = New-Object System.Windows.Forms.TextBox

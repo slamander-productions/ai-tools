@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.3
+- Manager: Beschriftungen und Knopfbreiten angepasst, nichts wird mehr abgeschnitten.
+
 ## 0.0.2
 - Manager: `Mounts einlesen` übernimmt bereits eingehängte Windows-Ordner (`/proc/mounts`) und drvfs-Zeilen aus `/etc/fstab` in die Liste. `Vorhandene hinzufügen…` macht das automatisch. Es wird nichts in der Sandbox verändert, dauerhaft wird ein Ordner erst mit `Übernehmen`.
 

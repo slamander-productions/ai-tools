@@ -78,7 +78,7 @@ Projekts beim Öffnen ein und beim Schließen wieder aus, **außer** sie sind im
 
 - **Manager**: Button `Nach Updates suchen` (vergleicht mit `VERSION` auf `main` und aktualisiert), oder den
   Installationsbefehl oben erneut ausführen.
-- **KI-Werkzeuge**: `Werkzeuge installieren/aktualisieren…` oder in der Sandbox z. B. `claude update`.
+- **KI-Werkzeuge**: `Werkzeuge installieren…` oder in der Sandbox z. B. `claude update`.
 - **Plugin**: neu bauen und installieren, siehe [plugin/README.md](plugin/README.md).
 
 ## Deinstallation
