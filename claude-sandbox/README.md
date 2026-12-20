@@ -48,6 +48,7 @@ Alternativ aus einem Klon des Repos: `claude-sandbox\manager\Sandbox-Manager.cmd
    Start-Befehl. `Vorhandene hinzufügen…` übernimmt eine bereits bestehende WSL-Distribution.
 4. **Ordner dauerhaft einhängen**: Im Baum rechts mit `+ Ordner` einen Windows-Ordner wählen. Der Haken bestimmt, ob
    er eingehängt sein soll, `Schreibschutz` schaltet auf nur lesbar, `- Entfernen` nimmt ihn aus der Liste.
+   `Mounts einlesen` übernimmt Ordner, die in der Sandbox schon eingehängt sind (auch von Hand oder durch das Plugin).
    `Übernehmen` hängt sofort ein bzw. aus und trägt die Ordner so ein, dass sie bei jedem Start der Sandbox wieder
    da sind (`/etc/fstab`).
 5. **Starten**: Öffnet ein Konsolenfenster mit dem gewählten Start-Befehl (`claude`, `codex`, `gemini`, `bash` oder

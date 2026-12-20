@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.2
+- Manager: `Mounts einlesen` übernimmt bereits eingehängte Windows-Ordner (`/proc/mounts`) und drvfs-Zeilen aus `/etc/fstab` in die Liste. `Vorhandene hinzufügen…` macht das automatisch. Es wird nichts in der Sandbox verändert, dauerhaft wird ein Ordner erst mit `Übernehmen`.
+
 ## 0.0.1
 - Erste Version im Repository.
 - IDE-Plugin für CLion und Rider (Mounts pro Projekt, Aushängen beim Schließen) übernommen. Die Version des Plugins

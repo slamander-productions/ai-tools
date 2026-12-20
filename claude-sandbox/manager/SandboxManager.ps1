@@ -275,6 +275,44 @@ function Add-Existing([string]$name) {
     $script:Sandboxes = @($script:Sandboxes) + [pscustomobject]@{ name = $name; user = $user; command = 'claude'; mounts = @() }
     Save-Data
     Log "'$name' wird jetzt verwaltet (Benutzer: $user)."
+    $n = Import-Mounts $script:Sandboxes[-1]
+    Log "$n vorhandene Ordner eingelesen."
+}
+
+# ---------------------------------------------------------------- Vorhandene Mounts einlesen
+function Unescape-Mount([string]$s) {
+    return [regex]::Replace($s, '\\([0-7]{3})', [System.Text.RegularExpressions.MatchEvaluator]{ param($m) [string][char][Convert]::ToInt32($m.Groups[1].Value, 8) })
+}
+# Liest eingehängte Windows-Ordner (/proc/mounts) und drvfs-Zeilen aus /etc/fstab und trägt sie in die Liste ein.
+# Es wird nichts in der Sandbox verändert. Dauerhaft wird ein Ordner erst mit "Übernehmen".
+function Import-Mounts($sb) {
+    $r = Invoke-WslScript $sb.name $sb.user 'printf "H\t%s\n" "$HOME"' -Quiet
+    $homeDir = $null
+    foreach ($l in ($r.Out -split "`n")) { if ($l.StartsWith("H`t")) { $homeDir = $l.Substring(2).Trim() } }
+    if (-not $homeDir -or -not $homeDir.StartsWith('/')) { Log "Konnte das Home der Sandbox nicht ermitteln: $($r.Out)"; return 0 }
+    $dump = @'
+awk '$3=="9p"||$3=="drvfs"{print "M\t" ($4 ~ /(^|,)ro(,|$)/ ? "ro" : "rw") "\t" $1 "\t" $2}' /proc/mounts
+awk '$1 !~ /^#/ && $3=="drvfs"{print "F\t" ($4 ~ /(^|,)ro(,|$)/ ? "ro" : "rw") "\t" $1 "\t" $2}' /etc/fstab 2>/dev/null
+'@
+    $r = Invoke-WslScript $sb.name $sb.user $dump -Quiet
+    $added = 0
+    foreach ($line in ($r.Out -split "`n")) {
+        $f = $line.TrimEnd("`r").Split("`t")
+        if ($f.Count -lt 4 -or ($f[0] -ne 'M' -and $f[0] -ne 'F')) { continue }
+        $src = Unescape-Mount $f[2]
+        $tgt = Unescape-Mount $f[3]
+        if ($src -notmatch '^[A-Za-z]:\\') { continue }
+        $n = Normalize-Path $src
+        if ($n -match '^C:/?$') { continue }
+        if ((Get-Target $homeDir $n) -ne $tgt) { Log "Übersprungen (Zielordner passt nicht zur Standard-Zuordnung): $src -> $tgt"; continue }
+        $dup = @($sb.mounts | Where-Object { (Normalize-Path $_.path) -ieq $n })
+        if ($dup.Count -gt 0) { continue }
+        $sb.mounts = @($sb.mounts) + [pscustomobject]@{ path = $n; readOnly = ($f[1] -eq 'ro'); enabled = $true }
+        $added++
+        Log "Eingelesen: $n -> $(Get-Display $n)"
+    }
+    if ($added -gt 0) { Save-Data }
+    return $added
 }
 
 # ---------------------------------------------------------------- Dauerhafte Ordner
@@ -432,8 +470,9 @@ $tree = New-Object System.Windows.Forms.TreeView; $tree.Location = '10,102'; $tr
 $btnPlus = New-Btn '+ Ordner' 10 360 90; $btnPlus.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnPlus)
 $btnMinus = New-Btn '- Entfernen' 106 360 90; $btnMinus.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnMinus)
 $btnRo = New-Btn 'Schreibschutz' 202 360 100; $btnRo.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnRo)
-$btnApply = New-Btn 'Übernehmen' 510 360 100; $btnApply.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnApply)
-$btnDel = New-Btn 'Sandbox löschen...' 380 360 124; $btnDel.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnDel)
+$btnImp = New-Btn 'Mounts einlesen' 298 360 110; $btnImp.Anchor = 'Bottom,Left'; $gbDet.Controls.Add($btnImp)
+$btnApply = New-Btn 'Übernehmen' 514 360 96; $btnApply.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnApply)
+$btnDel = New-Btn 'Löschen...' 416 360 94; $btnDel.Anchor = 'Bottom,Right'; $gbDet.Controls.Add($btnDel)
 
 # Protokoll
 $script:LogBox = New-Object System.Windows.Forms.TextBox
@@ -442,7 +481,7 @@ $script:LogBox.Location = '12,448'; $script:LogBox.Size = '860,185'; $script:Log
 $script:LogBox.Font = New-Object System.Drawing.Font('Consolas', 9)
 $f.Controls.Add($script:LogBox)
 
-$script:BusyControls = @($btnWsl, $btnUpd, $lbBox, $btnNew, $btnAdd, $btnStart, $btnStop, $btnTools, $btnPlus, $btnMinus, $btnRo, $btnApply, $btnDel, $tree, $cbCmd)
+$script:BusyControls = @($btnWsl, $btnUpd, $lbBox, $btnNew, $btnAdd, $btnStart, $btnStop, $btnTools, $btnPlus, $btnMinus, $btnRo, $btnImp, $btnApply, $btnDel, $tree, $cbCmd)
 
 function Get-Selected {
     if ($lbBox.SelectedIndex -lt 0) { return $null }
@@ -505,7 +544,7 @@ function Refresh-Details {
 function Update-Buttons {
     if ($script:Busy) { return }
     $has = ($null -ne (Get-Selected))
-    foreach ($c in @($btnStart, $btnStop, $btnTools, $btnPlus, $btnMinus, $btnRo, $btnApply, $btnDel, $tree, $cbCmd)) { $c.Enabled = $has }
+    foreach ($c in @($btnStart, $btnStop, $btnTools, $btnPlus, $btnMinus, $btnRo, $btnImp, $btnApply, $btnDel, $tree, $cbCmd)) { $c.Enabled = $has }
 }
 function Update-WslStatus {
     $ok = Test-WslInstalled
@@ -592,6 +631,10 @@ $btnRo.Add_Click({
     if (-not $n -or -not $n.Tag) { return }
     $n.Tag.readOnly = -not $n.Tag.readOnly
     Save-Data; Refresh-Tree
+})
+$btnImp.Add_Click({
+    $sb = Get-Selected; if (-not $sb) { return }
+    Run-Busy { $n = Import-Mounts $sb; Log "$n Ordner eingelesen (bereits bekannte wurden übersprungen)."; Refresh-Tree }
 })
 $btnApply.Add_Click({
     $sb = Get-Selected; if (-not $sb) { return }
