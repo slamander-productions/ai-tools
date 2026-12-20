@@ -30,8 +30,12 @@ try {
     # Fallback: Git (funktioniert auch mit privatem Repo und gespeicherter Anmeldung)
     if ((Test-Path (Join-Path $repo '.git')) -and (Get-Command git -ErrorAction SilentlyContinue)) {
         $env:GIT_TERMINAL_PROMPT = '0'
-        & git -C $repo pull --ff-only origin main 2>&1 | Out-Null
-        if ($LASTEXITCODE -eq 0 -and (Test-Path (Join-Path $repo 'claude-usage-bar\VERSION'))) {
+        # git schreibt Fortschritt ("From ...") nach stderr: das darf unter 'Stop' kein Fehler sein
+        $ErrorActionPreference = 'Continue'
+        $null = & git -C $repo pull --ff-only origin main 2>&1
+        $gitExit = $LASTEXITCODE
+        $ErrorActionPreference = 'Stop'
+        if ($gitExit -eq 0 -and (Test-Path (Join-Path $repo 'claude-usage-bar\VERSION'))) {
             $remote = (Get-Content (Join-Path $repo 'claude-usage-bar\VERSION') -Raw).Trim()
             $mode = 'git'
         }
