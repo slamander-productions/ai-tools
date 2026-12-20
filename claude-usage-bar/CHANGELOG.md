@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+- Vollbild-Erkennung ueber Windows (SHQueryUserNotificationState) zusaetzlich zur eigenen Pruefung.
+- Leiste wird nur noch nach oben geholt, wenn noetig (nicht mehr jede Sekunde).
+
 ## 1.0.5
 - Fix: Leiste blendet sich aus, wenn auf ihrem Monitor eine Vollbild-Anwendung im Vordergrund ist, statt sie zu ueberlagern.
 
