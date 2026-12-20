@@ -1,12 +1,12 @@
-﻿# Baut das Plugin, erzeugt updatePlugins.xml und legt (mit der GitHub CLI "gh") ein Release mit der ZIP an.
+﻿# Veröffentlicht das Plugin unter Windows (mit installierter IDE und der GitHub CLI "gh"). Unter Linux/macOS/WSL: release.sh.
+# Baut das Plugin, erzeugt updatePlugins.xml und lädt beides (mit der GitHub CLI "gh") in das Release "claude-sandbox-plugin".
 # Aufruf aus dem Ordner plugin:  .\release.ps1          (mit Release)
 #                                .\release.ps1 -NoRelease  (nur bauen und updatePlugins.xml schreiben)
-# Vorher: VERSION erhöhen und committen, main auf GitHub pushen (das Release bezieht sich auf main).
 param([switch]$NoRelease)
 $ErrorActionPreference = 'Stop'
 $repo = 'slamander-productions/ai-tools'
 $version = (Get-Content (Join-Path $PSScriptRoot '..\VERSION') -Raw).Trim()
-$tag = "claude-sandbox-v$version"
+$tag = "claude-sandbox-plugin"
 $zipName = "claude-sandbox-plugin-$version.zip"
 
 & (Join-Path $PSScriptRoot 'build.ps1')
@@ -15,7 +15,6 @@ if (-not (Test-Path $zip)) { throw "ZIP nicht gefunden: $zip" }
 
 $xml = @"
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Plugin-Repository für Rider/CLion. Wird von plugin/release.ps1 erzeugt, nicht von Hand ändern. -->
 <plugins>
   <plugin id="com.claudesandbox.ide" url="https://github.com/$repo/releases/download/$tag/$zipName" version="$version">
     <name>Claude Sandbox (WSL)</name>
@@ -24,15 +23,19 @@ $xml = @"
   </plugin>
 </plugins>
 "@
-[IO.File]::WriteAllText((Join-Path $PSScriptRoot 'updatePlugins.xml'), $xml, (New-Object Text.UTF8Encoding($false)))
+$xmlFile = Join-Path $PSScriptRoot 'build\updatePlugins.xml'
+[IO.File]::WriteAllText($xmlFile, $xml, (New-Object Text.UTF8Encoding($false)))
 Write-Host "updatePlugins.xml für Version $version geschrieben."
 
 if (-not $NoRelease) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
-        Write-Host "GitHub CLI (gh) nicht gefunden. Lege das Release von Hand an: Tag $tag, Datei $zip"
+        Write-Host "GitHub CLI (gh) nicht gefunden. Lade $zip und $xmlFile von Hand in das Release '$tag' hoch."
     } else {
-        & gh release create $tag $zip --repo $repo --title "Claude Sandbox $version" --notes "Plugin für CLion und Rider, siehe claude-sandbox/CHANGELOG.md"
+        $ErrorActionPreference = 'Continue'
+        & gh release view $tag --repo $repo *> $null
+        if ($LASTEXITCODE -ne 0) {
+            & gh release create $tag --repo $repo --title 'Claude Sandbox Plugin' --notes 'Plugin für CLion und Rider, siehe claude-sandbox/CHANGELOG.md'
+        }
+        & gh release upload $tag $zip $xmlFile --repo $repo --clobber
     }
 }
-Write-Host ''
-Write-Host 'Noch zu tun: plugin/updatePlugins.xml committen und nach main pushen. Danach melden Rider/CLion das Update.'

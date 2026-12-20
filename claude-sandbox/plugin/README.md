@@ -43,6 +43,8 @@ Der Button erscheint in der Mitte der Haupt-Toolbar. Falls nicht: Rechtsklick au
 
 ## Bauen
 
+Das ist nur nötig, wenn du das Plugin selbst bauen willst. Sonst nimm die ZIP aus dem Release.
+
 ```powershell
 .\build.ps1
 ```
@@ -58,19 +60,21 @@ Die IDE kann das Plugin über ein eigenes Plugin-Repository aktualisieren, wie e
 1. *Einstellungen > Plugins > Zahnrad > Manage Plugin Repositories…* öffnen und diese Adresse eintragen:
 
    ```
-   https://raw.githubusercontent.com/slamander-productions/ai-tools/main/claude-sandbox/plugin/updatePlugins.xml
+   https://github.com/slamander-productions/ai-tools/releases/download/claude-sandbox-plugin/updatePlugins.xml
    ```
 2. Das Plugin einmal installieren: im Tab *Marketplace* nach „Claude Sandbox“ suchen, oder die ZIP aus dem
-   [GitHub-Release](https://github.com/slamander-productions/ai-tools/releases) per *Plugin von Datenträger installieren…*.
+   [Release „Claude Sandbox Plugin“](https://github.com/slamander-productions/ai-tools/releases/tag/claude-sandbox-plugin)
+   per *Plugin von Datenträger installieren…*.
 3. Ab jetzt meldet die IDE neue Versionen selbst (*Plugins > Updates*), die IDE danach neu starten.
 
-### Release veröffentlichen (für Maintainer)
+### Veröffentlichen (für Maintainer)
 
 1. `VERSION` erhöhen, `CHANGELOG.md` ergänzen, committen und `main` pushen.
-2. Unter Windows im Ordner `plugin` ausführen: `.\release.ps1`. Das Skript baut das Plugin, schreibt
-   `updatePlugins.xml` und legt mit der GitHub CLI (`gh`) ein Release mit der ZIP an. Ohne `gh`: Release von Hand
-   mit dem Tag `claude-sandbox-v<Version>` und der ZIP anlegen.
-3. `updatePlugins.xml` committen und pushen. Erst danach sehen die IDEs das Update.
+2. Im Ordner `plugin` ausführen, das baut das Plugin und lädt ZIP und `updatePlugins.xml` in das Release
+   `claude-sandbox-plugin` (benötigt die GitHub CLI `gh`, angemeldet):
+   - Linux, macOS, WSL (JDK 21 oder neuer, die IDE-Plattform wird heruntergeladen): `./release.sh`
+   - Windows mit installierter IDE: `.\release.ps1`
+   `--no-release` bzw. `-NoRelease` baut nur.
 
 ## Wie die Mounts funktionieren
 
