@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.5
+- Fix: Leiste blendet sich aus, wenn auf ihrem Monitor eine Vollbild-Anwendung im Vordergrund ist, statt sie zu ueberlagern.
+
 ## 1.0.4
 - Fix: Update ueber Git brach wegen Git-Ausgabe auf stderr mit Fehler ab.
 

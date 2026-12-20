@@ -3,8 +3,14 @@
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
 using System; using System.Runtime.InteropServices;
+[StructLayout(LayoutKind.Sequential)] public struct WinRect { public int Left, Top, Right, Bottom; }
 public static class Win {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out WinRect r);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, System.Text.StringBuilder s, int max);
 }
 '@
 
@@ -190,6 +196,24 @@ function Keep-OnTop {
     [void][Win]::SetWindowPos($form.Handle, $HWND_TOPMOST, 0, 0, 0, 0, 0x0001 -bor 0x0002 -bor 0x0010 -bor 0x0040)
 }
 
+# Vollbild erkennen: Vordergrundfenster ohne Titelleiste, das den ganzen Monitor der Leiste fuellt
+# (Video, Spiel, F11-Browser, Praesentation). Desktop und Taskleiste zaehlen nicht.
+function Test-Fullscreen {
+    $h = [Win]::GetForegroundWindow()
+    if ($h -eq [IntPtr]::Zero -or $h -eq $form.Handle) { return $false }
+    $sb = New-Object Text.StringBuilder 64
+    [void][Win]::GetClassName($h, $sb, 64)
+    if (@('Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd') -contains $sb.ToString()) { return $false }
+    if (([Win]::GetWindowLong($h, -16) -band 0xC00000) -ne 0) { return $false }   # GWL_STYLE, WS_CAPTION
+    $r = New-Object WinRect
+    if (-not [Win]::GetWindowRect($h, [ref]$r)) { return $false }
+    $mine = [Windows.Forms.Screen]::FromHandle($form.Handle).Bounds
+    $theirs = [Windows.Forms.Screen]::FromHandle($h).Bounds
+    if (-not $mine.Equals($theirs)) { return $false }   # Vollbild auf anderem Monitor stoert nicht
+    return ($r.Left -le $theirs.Left -and $r.Top -le $theirs.Top -and $r.Right -ge $theirs.Right -and $r.Bottom -ge $theirs.Bottom)
+}
+$script:hidden = $false
+
 # Verschieben per Ziehen
 $script:drag = $null
 $form.Add_MouseDown({ param($s, $e) if ($e.Button -eq 'Left') { $script:drag = $e.Location } })
@@ -249,7 +273,12 @@ $timer.Add_Tick({
     if ($script:job -and $script:job.handle.IsCompleted) { Finish-Fetch }
     if (-not $script:job -and (Get-Date) -ge $script:nextFetch) { Start-Fetch }
     Update-Tip
-    Keep-OnTop
+    if (Test-Fullscreen) {
+        if (-not $script:hidden) { [void][Win]::ShowWindow($form.Handle, 0); $script:hidden = $true }
+    } else {
+        $script:hidden = $false
+        Keep-OnTop
+    }
     $form.Invalidate()
 })
 $form.Add_FormClosed({ $timer.Stop(); if ($script:job) { $script:job.ps.Stop() } })
