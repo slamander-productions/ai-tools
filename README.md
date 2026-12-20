@@ -23,6 +23,7 @@ Ausgeliefert wird immer vom Branch `main`.
 3. Fertig? Nach `main` übernehmen und die Tabelle oben ergänzen.
 
 Regeln für alle Tools (Installation, Update, Doku, Datenschutz, Versionierung) stehen in [CLAUDE.md](CLAUDE.md).
+Bewährtes Vorgehen für Windows-/PowerShell-Tools: [docs/windows-powershell-tools.md](docs/windows-powershell-tools.md).
 
 ## Versionierung
 
