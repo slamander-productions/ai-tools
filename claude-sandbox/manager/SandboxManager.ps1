@@ -37,7 +37,7 @@ function Load-Data {
                 foreach ($m in @($s.mounts)) {
                     if ($m -and $m.path) { $mounts += [pscustomobject]@{ path = [string]$m.path; readOnly = [bool]$m.readOnly; enabled = [bool]$m.enabled } }
                 }
-                $list += [pscustomobject]@{ name = [string]$s.name; user = [string]$s.user; command = [string]$s.command; mounts = $mounts }
+                $list += [pscustomobject]@{ name = [string]$s.name; user = [string]$s.user; command = [string]$s.command; mounts = $mounts; imported = [bool]$s.imported }
             }
         } catch { Log "Die Datei $($script:DataFile) ließ sich nicht lesen: $($_.Exception.Message)" }
     }
@@ -263,7 +263,7 @@ apt-get install -y curl git ca-certificates
     Install-Tools $name $user $toolKeys
     $cmd = 'bash'
     foreach ($k in @('claude', 'codex', 'gemini')) { if ($toolKeys -contains $k) { $cmd = $script:Tools[$k].Command; break } }
-    $script:Sandboxes = @($script:Sandboxes) + [pscustomobject]@{ name = $name; user = $user; command = $cmd; mounts = @() }
+    $script:Sandboxes = @($script:Sandboxes) + [pscustomobject]@{ name = $name; user = $user; command = $cmd; mounts = @(); imported = $true }
     Save-Data
     Log "Sandbox '$name' ist fertig."
 }
@@ -272,7 +272,7 @@ function Add-Existing([string]$name) {
     $r = Invoke-WslScript $name '' 'id -un' -Quiet
     $user = ($r.Out.Trim() -split "`n")[0].Trim()
     if (-not $user) { $user = 'root' }
-    $script:Sandboxes = @($script:Sandboxes) + [pscustomobject]@{ name = $name; user = $user; command = 'claude'; mounts = @() }
+    $script:Sandboxes = @($script:Sandboxes) + [pscustomobject]@{ name = $name; user = $user; command = 'claude'; mounts = @(); imported = $true }
     Save-Data
     Log "'$name' wird jetzt verwaltet (Benutzer: $user)."
     $n = Import-Mounts $script:Sandboxes[-1]
@@ -660,6 +660,20 @@ $f.Add_Shown({
         $names = Get-DistroNames
         $gone = @($script:Sandboxes | Where-Object { $names -notcontains $_.name })
         if ($gone.Count -gt 0) { Log ('Nicht mehr vorhanden, aus der Liste entfernt: ' + (($gone | ForEach-Object { $_.name }) -join ', ')); $script:Sandboxes = @($script:Sandboxes | Where-Object { $names -contains $_.name }); Save-Data }
+    }
+    if ($ok) {
+        # Einmalig pro Sandbox: bereits eingehängte Ordner automatisch übernehmen.
+        $todo = @($script:Sandboxes | Where-Object { -not $_.imported })
+        if ($todo.Count -gt 0) {
+            Run-Busy {
+                foreach ($t in $todo) {
+                    Log "Lese vorhandene Ordner von '$($t.name)' ein..."
+                    [void](Import-Mounts $t)
+                    $t.imported = $true
+                }
+                Save-Data
+            }
+        }
     }
     Refresh-List ''
     Log "Sandbox-Manager $($script:Version) bereit."

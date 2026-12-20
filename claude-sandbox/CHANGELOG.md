@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.0.4
+- Manager: Bereits eingehängte Ordner einer Sandbox werden beim ersten Start automatisch eingelesen (einmal pro Sandbox).
+
 ## 0.0.3
 - Manager: Beschriftungen und Knopfbreiten angepasst, nichts wird mehr abgeschnitten.
 
