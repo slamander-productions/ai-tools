@@ -6,7 +6,8 @@ plugins {
 group = "com.claudesandbox"
 version = file("../VERSION").readText().trim()
 
-val platformPath: String by project
+// Lokal: platformPath in gradle.properties (installierte IDE). Leer (-PplatformPath=) = CLion wird heruntergeladen (CI).
+val localPlatform = providers.gradleProperty("platformPath").orNull?.takeIf { it.isNotBlank() }
 
 repositories {
     mavenCentral()
@@ -17,7 +18,11 @@ repositories {
 
 dependencies {
     intellijPlatform {
-        local(platformPath)
+        if (localPlatform != null) {
+            local(localPlatform)
+        } else {
+            clion("2026.1")
+        }
         bundledPlugin("org.jetbrains.plugins.terminal")
     }
 }

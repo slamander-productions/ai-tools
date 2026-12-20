@@ -79,7 +79,7 @@ Projekts beim Öffnen ein und beim Schließen wieder aus, **außer** sie sind im
 - **Manager**: Button `Nach Updates suchen` (vergleicht mit `VERSION` auf `main` und aktualisiert), oder den
   Installationsbefehl oben erneut ausführen.
 - **KI-Werkzeuge**: `Werkzeuge installieren…` oder in der Sandbox z. B. `claude update`.
-- **Plugin**: automatisch über ein Plugin-Repository in Rider/CLion, Einrichtung in [plugin/README.md](plugin/README.md#automatische-updates-in-rider-und-clion). Alternativ neu bauen und von Datenträger installieren.
+- **Plugin**: automatisch über ein Plugin-Repository in Rider/CLion, Einrichtung in [plugin/README.md](plugin/README.md#automatische-updates-in-rider-und-clion). Alternativ von Datenträger installieren.
 
 ## Deinstallation
 

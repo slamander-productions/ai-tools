@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+- Plugin-Updates in Rider/CLion über ein Plugin-Repository: ZIP und `updatePlugins.xml` liegen im Release `claude-sandbox-plugin` (Adresse siehe plugin/README.md). Veröffentlicht wird mit `plugin/release.sh` (Linux/macOS/WSL) oder `plugin/release.ps1` (Windows). `updatePlugins.xml` liegt nicht mehr im Repo.
+- Das Plugin lässt sich auch ohne installierte IDE bauen (`-PplatformPath=` leer lädt CLion).
+
 ## 1.0.1
 - Plugin: automatische Updates über ein Plugin-Repository (`updatePlugins.xml`), Release-Skript `plugin/release.ps1` und Anleitung.
 
