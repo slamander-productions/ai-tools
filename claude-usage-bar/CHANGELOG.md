@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- Claude-Logo links neben den Balken.
+
 ## 1.0.0
 - Erste stabile Version.
 

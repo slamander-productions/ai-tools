@@ -18,7 +18,7 @@ $cfgFile = Join-Path $dataDir 'config.json'
 $verFile = Join-Path $dir 'VERSION'
 $version = if (Test-Path $verFile) { (Get-Content $verFile -Raw).Trim() } else { '?' }
 $cred    = Join-Path $env:USERPROFILE '.claude\.credentials.json'
-$W = 220; $H = 34
+$W = 238; $H = 34; $OX = 18   # $OX = Platz links fuer das Logo
 $MIN_INTERVAL = 30
 
 $script:interval = 60
@@ -143,10 +143,18 @@ $form.Add_Paint({
     $g = $e.Graphics
     $g.SmoothingMode = 'AntiAlias'
     $font = New-Object Drawing.Font('Segoe UI', 7)
+    # Claude-Funke (zwoelf Strahlen) links neben den Balken
+    $pen = New-Object Drawing.Pen([Drawing.Color]::FromArgb(217, 119, 87), 1.8)
+    $pen.StartCap = 'Round'; $pen.EndCap = 'Round'
+    $cx = 9; $cy = $H / 2
+    for ($i = 0; $i -lt 12; $i++) {
+        $a = $i * [math]::PI / 6; $len = if ($i % 2) { 5.5 } else { 7.5 }
+        $g.DrawLine($pen, $cx + 1.5 * [math]::Cos($a), $cy + 1.5 * [math]::Sin($a), $cx + $len * [math]::Cos($a), $cy + $len * [math]::Sin($a))
+    }
     $txt  = [Drawing.Brushes]::Gainsboro
     foreach ($r in @(@('5h', 'five', 5), @('Wo', 'week', 21))) {
-        $y = $r[2]; $x0 = 22; $bw = $W - $x0 - 34; $bh = 9
-        $g.DrawString($r[0], $font, $txt, 2, $y - 3)
+        $y = $r[2]; $x0 = 22 + $OX; $bw = $W - $x0 - 34; $bh = 9
+        $g.DrawString($r[0], $font, $txt, 2 + $OX, $y - 3)
         $g.FillRectangle((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(64, 64, 64))), $x0, $y, $bw, $bh)
         if ($script:data) {
             $w = $script:data[$r[1]]
