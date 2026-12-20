@@ -38,6 +38,18 @@ Das lädt den Stand von `main` nach `%LOCALAPPDATA%\ClaudeSandbox\manager`, legt
 
 Alternativ aus einem Klon des Repos: `claude-sandbox\manager\Sandbox-Manager.cmd` doppelklicken.
 
+## Installation (IDE-Plugin, optional)
+
+Das Plugin für CLion und Rider startet das Werkzeug aus der IDE. Kurzfassung:
+
+1. ZIP aus dem [Release „Claude Sandbox Plugin“](https://github.com/slamander-productions/ai-tools/releases/tag/claude-sandbox-plugin) herunterladen.
+2. In der IDE *Einstellungen > Plugins > Zahnrad > Plugin von Datenträger installieren…*, ZIP wählen.
+3. Für automatische Updates unter *Manage Plugin Repositories…* diese Adresse eintragen:
+   `https://github.com/slamander-productions/ai-tools/releases/download/claude-sandbox-plugin/updatePlugins.xml`
+4. IDE neu starten, unter *Einstellungen > Tools > Claude Sandbox* den Namen der Sandbox eintragen.
+
+Ausführlich: [plugin/README.md](plugin/README.md#installieren).
+
 ## Nutzung
 
 1. **WSL**: Oben links zeigt der Manager, ob WSL bereit ist. Falls nicht, `WSL installieren` (Administratorrechte,
