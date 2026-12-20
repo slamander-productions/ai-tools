@@ -35,15 +35,27 @@ Startet Claude Code (oder ein anderes Werkzeug, Befehl einstellbar) in einer WSL
 
 ## Installieren
 
-1. Bauen (siehe unten). Die ZIP liegt danach in `build\distributions`.
-2. In der IDE: *Einstellungen > Plugins > Zahnrad > Plugin von Datenträger installieren…* und die ZIP-Datei wählen.
-3. IDE neu starten.
+Voraussetzung: eine eingerichtete Sandbox (siehe [Sandbox-Manager](../README.md)) und CLion oder Rider ab 2026.1.
 
-Der Button erscheint in der Mitte der Haupt-Toolbar. Falls nicht: Rechtsklick auf die Toolbar > *Toolbar anpassen*, oder *Tools > Claude Code in Sandbox starten*.
+1. **ZIP herunterladen:** `claude-sandbox-plugin-<Version>.zip` aus dem [Release „Claude Sandbox Plugin“](https://github.com/slamander-productions/ai-tools/releases/tag/claude-sandbox-plugin). Nicht entpacken.
+2. **In der IDE installieren:** *Einstellungen > Plugins > Zahnrad > Plugin von Datenträger installieren…*, die ZIP wählen, bestätigen.
+3. **Automatische Updates einschalten (empfohlen):** *Einstellungen > Plugins > Zahnrad > Manage Plugin Repositories…*, mit `+` diese Adresse eintragen und mit OK schließen:
 
-## Bauen
+   ```
+   https://github.com/slamander-productions/ai-tools/releases/download/claude-sandbox-plugin/updatePlugins.xml
+   ```
+4. **IDE neu starten.**
+5. **Sandbox einstellen:** *Einstellungen > Tools > Claude Sandbox*, den Namen der Sandbox eintragen (Standard `ClaudeSandbox`) und bei Bedarf den Start-Befehl (Standard `claude`).
 
-Das ist nur nötig, wenn du das Plugin selbst bauen willst. Sonst nimm die ZIP aus dem Release.
+Der Button erscheint in der Mitte der Haupt-Toolbar. Falls nicht: Rechtsklick auf die Toolbar > *Toolbar anpassen*, oder *Tools > Claude Code in Sandbox starten*. Die Ordnerverwaltung ist das Tool-Fenster „Claude Sandbox“ am rechten Rand.
+
+**Update:** Mit eingetragener Adresse meldet die IDE neue Versionen selbst unter *Einstellungen > Plugins > Updates*. Ohne sie die neue ZIP aus dem Release wie oben von Datenträger installieren.
+
+**Deinstallieren:** *Einstellungen > Plugins > Installiert*, „Claude Sandbox (WSL)“ deaktivieren oder entfernen, IDE neu starten.
+
+## Selbst bauen
+
+Nur nötig, wenn du das Plugin selbst bauen willst. Sonst nimm die ZIP aus dem Release.
 
 ```powershell
 .\build.ps1
@@ -72,7 +84,7 @@ Die IDE kann das Plugin über ein eigenes Plugin-Repository aktualisieren, wie e
 1. `VERSION` erhöhen, `CHANGELOG.md` ergänzen, committen und `main` pushen.
 2. Im Ordner `plugin` ausführen, das baut das Plugin und lädt ZIP und `updatePlugins.xml` in das Release
    `claude-sandbox-plugin` (benötigt die GitHub CLI `gh`, angemeldet):
-   - Linux, macOS, WSL (JDK 21 oder neuer, die IDE-Plattform wird heruntergeladen): `./release.sh`
+   - Linux, macOS, WSL (JDK 21 oder neuer, die IDE-Plattform wird heruntergeladen): `bash release.sh`
    - Windows mit installierter IDE: `.\release.ps1`
    `--no-release` bzw. `-NoRelease` baut nur.
 
