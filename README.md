@@ -8,7 +8,7 @@ Jedes Tool liegt in einem eigenen Unterordner und hat eine eigene Anleitung und 
 
 | Tool | Beschreibung | Version |
 |------|--------------|---------|
-| _noch keine_ | | |
+| [claude-usage-bar](claude-usage-bar/) | Taskleisten-Anzeige für 5h- und Wochen-Verbrauch von Claude (Windows) | 0.0.1 |
 
 ## Installation und Updates
 
