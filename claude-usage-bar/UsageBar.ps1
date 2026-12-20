@@ -6,6 +6,7 @@ using System; using System.Runtime.InteropServices;
 [StructLayout(LayoutKind.Sequential)] public struct WinRect { public int Left, Top, Right, Bottom; }
 public static class Win {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+  [DllImport("shell32.dll")] public static extern int SHQueryUserNotificationState(out int state);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out WinRect r);
@@ -199,6 +200,10 @@ function Keep-OnTop {
 # Vollbild erkennen: Vordergrundfenster ohne Titelleiste, das den ganzen Monitor der Leiste fuellt
 # (Video, Spiel, F11-Browser, Praesentation). Desktop und Taskleiste zaehlen nicht.
 function Test-Fullscreen {
+    # 1) Windows selbst weiss, ob eine Vollbild-/Praesentations-Anwendung laeuft (2 = Vollbild, 3 = Direct3D-Vollbild, 4 = Praesentation, 7 = Store-App)
+    $st = 0
+    if ([Win]::SHQueryUserNotificationState([ref]$st) -eq 0 -and @(2, 3, 4, 7) -contains $st) { return $true }
+    # 2) Eigene Pruefung des Vordergrundfensters
     $h = [Win]::GetForegroundWindow()
     if ($h -eq [IntPtr]::Zero -or $h -eq $form.Handle) { return $false }
     $sb = New-Object Text.StringBuilder 64
@@ -213,6 +218,13 @@ function Test-Fullscreen {
     return ($r.Left -le $theirs.Left -and $r.Top -le $theirs.Top -and $r.Right -ge $theirs.Right -and $r.Bottom -ge $theirs.Bottom)
 }
 $script:hidden = $false
+
+function Test-TrayActive {
+    $h = [Win]::GetForegroundWindow()
+    $sb = New-Object Text.StringBuilder 64
+    [void][Win]::GetClassName($h, $sb, 64)
+    return (@('Shell_TrayWnd', 'Shell_SecondaryTrayWnd') -contains $sb.ToString())
+}
 
 # Verschieben per Ziehen
 $script:drag = $null
@@ -276,8 +288,12 @@ $timer.Add_Tick({
     if (Test-Fullscreen) {
         if (-not $script:hidden) { [void][Win]::ShowWindow($form.Handle, 0); $script:hidden = $true }
     } else {
+        # Nur nach oben holen, wenn noetig: nicht mehr topmost oder Taskleiste/Startmenue war zuletzt aktiv.
+        # Staendiges Neu-Setzen wuerde die Leiste auch ueber andere Topmost-Fenster schieben.
+        $isTop = ([Win]::GetWindowLong($form.Handle, -20) -band 0x8) -ne 0
+        $needTop = $script:hidden -or -not $isTop -or (Test-TrayActive)
         $script:hidden = $false
-        Keep-OnTop
+        if ($needTop) { Keep-OnTop }
     }
     $form.Invalidate()
 })
