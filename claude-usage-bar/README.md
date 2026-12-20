@@ -7,6 +7,7 @@ zwei Balken (5-Stunden-Session und Woche) mit weißem Zeit-Marker.
 - **Gelb**: bis 10 % darüber
 - **Rot**: mehr als 10 % darüber
 - **Oranger Punkt**: Werte sind nicht aktuell (Fehler oder Cache)
+- Bei Vollbild-Anwendungen (Video, Spiel, F11) auf demselben Monitor blendet sich die Leiste automatisch aus und kommt danach zurück.
 
 Die Werte kommen von der Anthropic-OAuth-Usage-Schnittstelle (Abonnement). Es werden nur deine lokalen Claude-Zugangsdaten (`~/.claude/.credentials.json`) gelesen und ausschließlich an `api.anthropic.com` gesendet.
 
