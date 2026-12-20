@@ -1,2 +1,32 @@
 # ai-tools
-little tools to work with ai (claude)
+
+Sammlung kleiner Tools für die Arbeit mit Claude (und anderen KI-Werkzeugen).
+
+Jedes Tool liegt in einem eigenen Unterordner und hat eine eigene Anleitung und Version.
+
+## Tools
+
+| Tool | Beschreibung | Version |
+|------|--------------|---------|
+| _noch keine_ | | |
+
+## Installation und Updates
+
+Die Installation und das Update stehen in der README des jeweiligen Tools.
+Ausgeliefert wird immer vom Branch `main`.
+
+## Neues Tool anlegen
+
+1. Branch erstellen: `git switch -c tool/<name>`
+2. `_template/` nach `<name>/` kopieren und anpassen.
+3. Fertig? Nach `main` übernehmen und die Tabelle oben ergänzen.
+
+Regeln für alle Tools (Installation, Update, Doku, Datenschutz, Versionierung) stehen in [CLAUDE.md](CLAUDE.md).
+
+## Versionierung
+
+`MAJOR.MIGRATION.PATCH`, z. B. `1.0.3`
+
+- **MAJOR**: nur auf ausdrücklichen Wunsch des Maintainers.
+- **MIGRATION**: nicht rückgängig machbare Änderungen (Migrationen). Nur nach Rückfrage.
+- **PATCH**: normale Änderungen.
