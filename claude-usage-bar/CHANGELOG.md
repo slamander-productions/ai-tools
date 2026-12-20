@@ -1,0 +1,10 @@
+# Changelog
+
+## 1.0.0
+- Erste stabile Version.
+
+## 0.0.1
+- Erste Version: zwei Balken (5h-Session, Woche) mit Zeit-Marker auf der Windows-Taskleiste.
+- Rechtsklick-Menue: Aktualisieren, Intervall, Autostart, Update von GitHub, Beenden.
+- Nutzerdaten in `%LOCALAPPDATA%\ClaudeUsageBar`.
+- Install-, Update- und Uninstall-Skript.
