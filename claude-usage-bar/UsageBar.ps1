@@ -255,14 +255,14 @@ function New-TrayIcon($used, $el, $color, $ring) {
     $g.SmoothingMode = 'AntiAlias'
     $g.Clear([Drawing.Color]::Transparent)
     $rect = New-Object Drawing.RectangleF(4, 4, 24, 24)
-    $g.FillEllipse((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(70, 70, 70))), $rect)
+    $g.FillEllipse((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(215, 215, 215))), $rect)   # hellgrau: starker Kontrast zur Fuellfarbe
     if ($used -ge 99.5) { $g.FillEllipse((New-Object Drawing.SolidBrush($color)), $rect) }
     elseif ($used -gt 0.5) { $g.FillPie((New-Object Drawing.SolidBrush($color)), 4, 4, 24, 24, -90, [float](360 * $used / 100)) }
-    if ($ring) { $g.DrawEllipse((New-Object Drawing.Pen([Drawing.Color]::FromArgb(200, 200, 200), 2)), 4, 4, 24, 24) }   # Ring = Wochen-Icon
+    if ($ring) { $g.DrawEllipse((New-Object Drawing.Pen([Drawing.Color]::FromArgb(25, 25, 25), 2)), 4, 4, 24, 24) }   # Ring = Wochen-Icon
     $ang = (-90 + 360 * $el / 100) * [math]::PI / 180
     $px = 16 + 12 * [math]::Cos($ang); $py = 16 + 12 * [math]::Sin($ang)
-    $g.FillEllipse([Drawing.Brushes]::Black, [float]($px - 4.5), [float]($py - 4.5), 9, 9)
-    $g.FillEllipse([Drawing.Brushes]::White, [float]($px - 3.5), [float]($py - 3.5), 7, 7)
+    $g.FillEllipse([Drawing.Brushes]::White, [float]($px - 4.5), [float]($py - 4.5), 9, 9)
+    $g.FillEllipse([Drawing.Brushes]::Black, [float]($px - 3), [float]($py - 3), 6, 6)
     $g.Dispose()
     $h = $bmp.GetHicon()
     $ico = [Drawing.Icon]::FromHandle($h).Clone()
