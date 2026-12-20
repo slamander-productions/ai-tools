@@ -51,6 +51,27 @@ Das Skript nutzt das Java aus CLion, Rider oder IntelliJ IDEA. Eine eigene Java-
 
 Die IDE, gegen die gebaut wird, steht in `gradle.properties` (`platformPath`).
 
+## Automatische Updates in Rider und CLion
+
+Die IDE kann das Plugin über ein eigenes Plugin-Repository aktualisieren, wie ein Plugin aus dem Marketplace.
+
+1. *Einstellungen > Plugins > Zahnrad > Manage Plugin Repositories…* öffnen und diese Adresse eintragen:
+
+   ```
+   https://raw.githubusercontent.com/slamander-productions/ai-tools/main/claude-sandbox/plugin/updatePlugins.xml
+   ```
+2. Das Plugin einmal installieren: im Tab *Marketplace* nach „Claude Sandbox“ suchen, oder die ZIP aus dem
+   [GitHub-Release](https://github.com/slamander-productions/ai-tools/releases) per *Plugin von Datenträger installieren…*.
+3. Ab jetzt meldet die IDE neue Versionen selbst (*Plugins > Updates*), die IDE danach neu starten.
+
+### Release veröffentlichen (für Maintainer)
+
+1. `VERSION` erhöhen, `CHANGELOG.md` ergänzen, committen und `main` pushen.
+2. Unter Windows im Ordner `plugin` ausführen: `.\release.ps1`. Das Skript baut das Plugin, schreibt
+   `updatePlugins.xml` und legt mit der GitHub CLI (`gh`) ein Release mit der ZIP an. Ohne `gh`: Release von Hand
+   mit dem Tag `claude-sandbox-v<Version>` und der ZIP anlegen.
+3. `updatePlugins.xml` committen und pushen. Erst danach sehen die IDEs das Update.
+
 ## Wie die Mounts funktionieren
 
 Das Plugin ruft `wsl.exe -d ClaudeSandbox -u root` auf und führt `mount -t drvfs` aus. Dafür braucht es **kein sudo-Passwort**. Die Zielordner legt der normale Benutzer an, damit sie ihm gehören. Gemountet wird mit `uid`/`gid` des Benutzers und `umask=022`.

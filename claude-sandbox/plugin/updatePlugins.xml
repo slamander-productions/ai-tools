@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plugin-Repository für Rider/CLion. Wird von plugin/release.ps1 erzeugt, nicht von Hand ändern. -->
+<plugins>
+  <plugin id="com.claudesandbox.ide" url="https://github.com/slamander-productions/ai-tools/releases/download/claude-sandbox-v1.0.1/claude-sandbox-plugin-1.0.1.zip" version="1.0.1">
+    <name>Claude Sandbox (WSL)</name>
+    <idea-version since-build="261"/>
+    <description>Startet Claude Code (oder ein anderes KI-Werkzeug) in einer isolierten WSL2-Sandbox und verwaltet die sichtbaren Windows-Ordner.</description>
+  </plugin>
+</plugins>
