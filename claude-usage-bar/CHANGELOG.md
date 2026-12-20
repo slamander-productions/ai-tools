@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Anleitung: feste Pfade, aus jedem Ordner und mehrfach ausführbar.
+
 ## 1.0.1
 - Claude-Logo links neben den Balken.
 

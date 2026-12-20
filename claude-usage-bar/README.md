@@ -17,13 +17,13 @@ Die Werte kommen von der Anthropic-OAuth-Usage-Schnittstelle (Abonnement). Es we
 
 ## Installation
 
-```powershell
-git clone https://github.com/slamander-productions/ai-tools.git
-cd ai-tools\claude-usage-bar
-powershell -ExecutionPolicy Bypass -File .\Install.ps1
+```bat
+if not exist "%USERPROFILE%\.ai-tools\.git" git clone https://github.com/slamander-productions/ai-tools.git "%USERPROFILE%\.ai-tools"
+git -C "%USERPROFILE%\.ai-tools" pull --ff-only origin main
+powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.ai-tools\claude-usage-bar\Install.ps1"
 ```
 
-Das kopiert die Dateien nach `%LOCALAPPDATA%\ClaudeUsageBar\app`, richtet den Autostart ein und startet die Leiste. Ohne Git: den Ordner `claude-usage-bar` als ZIP von GitHub laden und `Install.ps1` ausführen.
+Die Befehle funktionieren aus jedem Ordner und können beliebig oft ausgeführt werden (erneut ausführen = aktualisieren). Install.ps1 kopiert die Dateien nach `%LOCALAPPDATA%\ClaudeUsageBar\app`, richtet den Autostart ein und startet die Leiste.
 
 ## Nutzung
 
@@ -37,16 +37,16 @@ Einstellungen und Cache liegen in `%LOCALAPPDATA%\ClaudeUsageBar` und werden von
 
 Direkt von GitHub (Branch `main`): Rechtsklick → **Auf Updates prüfen** oder
 
-```powershell
-powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ClaudeUsageBar\app\Update.ps1"
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\ClaudeUsageBar\app\Update.ps1"
 ```
 
 Die installierte Version steht in der Datei `VERSION`.
 
 ## Deinstallation
 
-```powershell
-powershell -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ClaudeUsageBar\app\Uninstall.ps1"
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\ClaudeUsageBar\app\Uninstall.ps1"
 ```
 
 Beendet die Leiste, entfernt den Autostart und löscht alle Dateien samt Einstellungen.
