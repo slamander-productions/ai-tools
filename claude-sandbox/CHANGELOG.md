@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1
+- Plugin: automatische Updates über ein Plugin-Repository (`updatePlugins.xml`), Release-Skript `plugin/release.ps1` und Anleitung.
+
 ## 1.0.0
 - Erste stabile Version: Sandbox-Manager für Windows (mehrere Sandboxen, Werkzeugauswahl, dauerhafte Ordner, Import vorhandener Mounts, Update von GitHub) und IDE-Plugin für CLion und Rider.
 
