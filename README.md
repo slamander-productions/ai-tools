@@ -9,6 +9,7 @@ Jedes Tool liegt in einem eigenen Unterordner und hat eine eigene Anleitung und 
 | Tool | Beschreibung | Version |
 |------|--------------|---------|
 | [claude-usage-bar](claude-usage-bar/) | Taskleisten-Anzeige für 5h- und Wochen-Verbrauch von Claude (Windows) | 1.0.1 |
+| [claude-sandbox](claude-sandbox/) | Isolierte WSL2-Sandboxen für Claude Code und andere KI-Werkzeuge: Windows-Manager mit Oberfläche und IDE-Plugin | 1.0.0 |
 
 ## Installation und Updates
 

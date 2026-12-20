@@ -1,0 +1,21 @@
+# Changelog
+
+## 1.0.0
+- Erste stabile Version: Sandbox-Manager für Windows (mehrere Sandboxen, Werkzeugauswahl, dauerhafte Ordner, Import vorhandener Mounts, Update von GitHub) und IDE-Plugin für CLion und Rider.
+
+## 0.0.5
+- Manager: Das automatische Einlesen beim ersten Start (0.0.4) ist wieder entfernt. Der Import läuft nur noch beim Hinzufügen einer vorhandenen Sandbox und über den Knopf `Mounts einlesen`.
+
+## 0.0.3
+- Manager: Beschriftungen und Knopfbreiten angepasst, nichts wird mehr abgeschnitten.
+
+## 0.0.2
+- Manager: `Mounts einlesen` übernimmt bereits eingehängte Windows-Ordner (`/proc/mounts`) und drvfs-Zeilen aus `/etc/fstab` in die Liste. `Vorhandene hinzufügen…` macht das automatisch. Es wird nichts in der Sandbox verändert, dauerhaft wird ein Ordner erst mit `Übernehmen`.
+
+## 0.0.1
+- Erste Version im Repository.
+- IDE-Plugin für CLion und Rider (Mounts pro Projekt, Aushängen beim Schließen) übernommen. Die Version des Plugins
+  folgt jetzt der Datei `VERSION`.
+- Neu: Sandbox-Manager für Windows (Oberfläche): WSL-Installation auf Nachfrage, mehrere Sandboxen, Werkzeugauswahl
+  (Claude Code, Codex CLI, Gemini CLI, eigener Start-Befehl), dauerhafte Ordner-Mounts, Update von GitHub.
+- Das Plugin trennt dauerhaft eingehängte Ordner des Managers nicht.

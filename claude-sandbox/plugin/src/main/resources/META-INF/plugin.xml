@@ -1,0 +1,60 @@
+<idea-plugin>
+    <id>com.claudesandbox.ide</id>
+    <name>Claude Sandbox (WSL)</name>
+    <vendor>local</vendor>
+
+    <description><![CDATA[
+        Startet Claude Code (oder ein anderes KI-Werkzeug) in einer isolierten WSL2-Distribution und verwaltet, welche Windows-Ordner
+        darin sichtbar sind.
+        <ul>
+            <li>Button in der Haupt-Toolbar: richtet die Sandbox her und öffnet Claude im Projektordner.</li>
+            <li>Tool-Fenster „Claude Sandbox“: Ordner per Dateiauswahl hinzufügen, an- und abwählen,
+                schreibgeschützt einhängen.</li>
+            <li>Die Ordnerstruktur ab C: bleibt erhalten: C:\Projects wird zu ~/Projects.</li>
+        </ul>
+        Läuft nur unter Windows mit WSL2. Für CLion und Rider (ab 2026.1).
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.claudesandbox.ide.SandboxSettings"/>
+        <applicationConfigurable parentId="tools"
+                                 instance="com.claudesandbox.ide.SandboxConfigurable"
+                                 id="com.claudesandbox.ide.settings"
+                                 displayName="Claude Sandbox"/>
+        <toolWindow id="Claude Sandbox"
+                    anchor="right"
+                    icon="/icons/sandbox.svg"
+                    canCloseContents="false"
+                    factoryClass="com.claudesandbox.ide.SandboxToolWindowFactory"/>
+        <notificationGroup id="Claude Sandbox" displayType="BALLOON"/>
+        <postStartupActivity implementation="com.claudesandbox.ide.StartupMounter"/>
+    </extensions>
+
+    <applicationListeners>
+        <listener class="com.claudesandbox.ide.SandboxProjectListener"
+                  topic="com.intellij.openapi.project.ProjectManagerListener"/>
+    </applicationListeners>
+
+    <actions>
+        <!-- Ordnerverwaltung: der Button dafür ist das Tool-Fenster am rechten Rand. Hier nur der Menüeintrag. -->
+        <action id="ClaudeSandbox.Manage"
+                class="com.claudesandbox.ide.ManageFoldersAction"
+                text="Sandbox-Ordner verwalten"
+                description="Zeigt die Ordnerverwaltung der Claude-Sandbox"
+                icon="/icons/folders.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+        <!-- Claude starten (Toolbar-Mitte). Ändert die Ordnerliste nicht. -->
+        <action id="ClaudeSandbox.Start"
+                class="com.claudesandbox.ide.StartClaudeAction"
+                text="Claude Code in Sandbox starten"
+                description="Startet Claude Code in der WSL-Sandbox im Projektordner"
+                icon="/icons/claude.svg">
+            <add-to-group group-id="MainToolbarCenter" anchor="last"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
