@@ -1,7 +1,7 @@
 # Changelog
 
-## 0.0.4
-- Manager: Bereits eingehängte Ordner einer Sandbox werden beim ersten Start automatisch eingelesen (einmal pro Sandbox).
+## 0.0.5
+- Manager: Das automatische Einlesen beim ersten Start (0.0.4) ist wieder entfernt. Der Import läuft nur noch beim Hinzufügen einer vorhandenen Sandbox und über den Knopf `Mounts einlesen`.
 
 ## 0.0.3
 - Manager: Beschriftungen und Knopfbreiten angepasst, nichts wird mehr abgeschnitten.
