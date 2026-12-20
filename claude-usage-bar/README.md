@@ -17,13 +17,14 @@ Die Werte kommen von der Anthropic-OAuth-Usage-Schnittstelle (Abonnement). Es we
 
 ## Installation
 
-```bat
-if not exist "%USERPROFILE%\.ai-tools\.git" git clone https://github.com/slamander-productions/ai-tools.git "%USERPROFILE%\.ai-tools"
-git -C "%USERPROFILE%\.ai-tools" pull --ff-only origin main
-powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\.ai-tools\claude-usage-bar\Install.ps1"
+```powershell
+$repo = "$env:USERPROFILE\.ai-tools"
+if (-not (Test-Path "$repo\.git")) { git clone https://github.com/slamander-productions/ai-tools.git $repo }
+git -C $repo pull --ff-only origin main
+powershell -NoProfile -ExecutionPolicy Bypass -File "$repo\claude-usage-bar\Install.ps1"
 ```
 
-Die Befehle funktionieren aus jedem Ordner und können beliebig oft ausgeführt werden (erneut ausführen = aktualisieren). Install.ps1 kopiert die Dateien nach `%LOCALAPPDATA%\ClaudeUsageBar\app`, richtet den Autostart ein und startet die Leiste.
+Die Befehle (PowerShell) funktionieren aus jedem Ordner und können beliebig oft ausgeführt werden (erneut ausführen = aktualisieren). Install.ps1 kopiert die Dateien nach `%LOCALAPPDATA%\ClaudeUsageBar\app`, richtet den Autostart ein und startet die Leiste.
 
 ## Nutzung
 
@@ -37,16 +38,17 @@ Einstellungen und Cache liegen in `%LOCALAPPDATA%\ClaudeUsageBar` und werden von
 
 Direkt von GitHub (Branch `main`): Rechtsklick → **Auf Updates prüfen** oder
 
-```bat
-powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\ClaudeUsageBar\app\Update.ps1"
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ClaudeUsageBar\app\Update.ps1"
 ```
 
+Das Update lädt zuerst direkt von GitHub. Ist das Repository privat (oder GitHub nicht erreichbar), nutzt es stattdessen Git im Klon unter `%USERPROFILE%\.ai-tools` (`git pull`) – dafür muss Git installiert und der Zugriff auf das Repository eingerichtet sein.
 Die installierte Version steht in der Datei `VERSION`.
 
 ## Deinstallation
 
-```bat
-powershell -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\ClaudeUsageBar\app\Uninstall.ps1"
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:LOCALAPPDATA\ClaudeUsageBar\app\Uninstall.ps1"
 ```
 
 Beendet die Leiste, entfernt den Autostart und löscht alle Dateien samt Einstellungen.
