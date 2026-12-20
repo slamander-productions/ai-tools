@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.9
+- Tray-Icons: hellgrauer Rest statt dunkelgrau (mehr Kontrast zur Fuellfarbe), Zeit-Punkt schwarz mit weissem Rand, Wochen-Ring dunkel.
+
 ## 1.0.8
 - Tray-Icons als Kuchendiagramm (Fuellung = Verbrauch) mit Punkt am Rand (= verstrichene Zeit) statt Zahl; Wochen-Icon mit Ring.
 
