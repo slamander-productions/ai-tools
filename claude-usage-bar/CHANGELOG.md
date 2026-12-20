@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.8
+- Tray-Icons als Kuchendiagramm (Fuellung = Verbrauch) mit Punkt am Rand (= verstrichene Zeit) statt Zahl; Wochen-Icon mit Ring.
+
 ## 1.0.7
 - Zwei Tray-Icons (5h als Quadrat, Woche als Kreis) mit Prozentzahl und Ampelfarbe, Klick blendet die Leiste ein/aus.
 - Menue: "Leiste anzeigen" und "Tray-Icons anzeigen" (werden gespeichert).

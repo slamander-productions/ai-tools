@@ -240,24 +240,29 @@ $form.Add_MouseMove({ param($s, $e) if ($script:drag) {
     $form.Location = New-Object Drawing.Point(($form.Left + $e.X - $script:drag.X), ($form.Top + $e.Y - $script:drag.Y)) } })
 $form.Add_MouseUp({ if ($script:drag) { $script:drag = $null; "$($form.Left),$($form.Top)" | Set-Content $posFile } })
 
-# Zwei Tray-Icons (5h = Quadrat, Woche = Kreis) mit der Prozentzahl, gleiche Ampelfarben wie die Balken
+# Zwei Tray-Icons (ohne Ring = 5h, mit Ring = Woche) als Kuchendiagramm, gleiche Ampelfarben wie die Balken
 function Get-StateColor($w) {
     $used = [math]::Max(0, [math]::Min(100, $w.used)); $el = Elapsed $w
     if ($used -le $el) { [Drawing.Color]::FromArgb(46, 160, 90) }
     elseif ($used -le $el + 10) { [Drawing.Color]::FromArgb(200, 150, 20) }
     else { [Drawing.Color]::FromArgb(210, 60, 50) }
 }
-function New-TrayIcon($text, $color, $round) {
+function New-TrayIcon($used, $el, $color, $ring) {
+    # Kuchendiagramm: gefuellter Anteil = Verbrauch (ab 12 Uhr im Uhrzeigersinn),
+    # weisser Punkt am Rand = verstrichene Zeit
     $bmp = New-Object Drawing.Bitmap 32, 32
     $g = [Drawing.Graphics]::FromImage($bmp)
-    $g.SmoothingMode = 'AntiAlias'; $g.TextRenderingHint = 'AntiAliasGridFit'
+    $g.SmoothingMode = 'AntiAlias'
     $g.Clear([Drawing.Color]::Transparent)
-    $br = New-Object Drawing.SolidBrush($color)
-    if ($round) { $g.FillEllipse($br, 0, 0, 31, 31) } else { $g.FillRectangle($br, 0, 0, 32, 32) }
-    $size = if ($text.Length -ge 3) { 13 } else { 18 }
-    $font = New-Object Drawing.Font('Segoe UI', $size, [Drawing.FontStyle]::Bold, [Drawing.GraphicsUnit]::Pixel)
-    $sf = New-Object Drawing.StringFormat; $sf.Alignment = 'Center'; $sf.LineAlignment = 'Center'
-    $g.DrawString($text, $font, [Drawing.Brushes]::White, (New-Object Drawing.RectangleF(0, 1, 32, 32)), $sf)
+    $rect = New-Object Drawing.RectangleF(4, 4, 24, 24)
+    $g.FillEllipse((New-Object Drawing.SolidBrush([Drawing.Color]::FromArgb(70, 70, 70))), $rect)
+    if ($used -ge 99.5) { $g.FillEllipse((New-Object Drawing.SolidBrush($color)), $rect) }
+    elseif ($used -gt 0.5) { $g.FillPie((New-Object Drawing.SolidBrush($color)), 4, 4, 24, 24, -90, [float](360 * $used / 100)) }
+    if ($ring) { $g.DrawEllipse((New-Object Drawing.Pen([Drawing.Color]::FromArgb(200, 200, 200), 2)), 4, 4, 24, 24) }   # Ring = Wochen-Icon
+    $ang = (-90 + 360 * $el / 100) * [math]::PI / 180
+    $px = 16 + 12 * [math]::Cos($ang); $py = 16 + 12 * [math]::Sin($ang)
+    $g.FillEllipse([Drawing.Brushes]::Black, [float]($px - 4.5), [float]($py - 4.5), 9, 9)
+    $g.FillEllipse([Drawing.Brushes]::White, [float]($px - 3.5), [float]($py - 3.5), 7, 7)
     $g.Dispose()
     $h = $bmp.GetHicon()
     $ico = [Drawing.Icon]::FromHandle($h).Clone()
@@ -270,7 +275,6 @@ foreach ($k in 'five', 'week') {
     $n.Text = 'Claude Usage Bar'
     $script:tray[$k] = @{ icon = $n; key = '' }
 }
-$script:tray.five.round = $false; $script:tray.week.round = $true
 $script:tray.five.label = '5h-Session'; $script:tray.week.label = 'Woche'
 function Update-Tray {
     foreach ($k in 'five', 'week') {
@@ -280,10 +284,11 @@ function Update-Tray {
         $w = $script:data[$k]
         $used = [int][math]::Round([math]::Max(0, [math]::Min(100, $w.used)))
         $col = Get-StateColor $w
-        $key = "$used|$($col.ToArgb())"
+        $el = [int][math]::Round((Elapsed $w))
+        $key = "$used|$el|$($col.ToArgb())"
         if ($t.key -ne $key) {
             $old = $n.Icon
-            $n.Icon = New-TrayIcon ([string]$used) $col $t.round
+            $n.Icon = New-TrayIcon $used $el $col ($k -eq 'week')
             if ($old) { $old.Dispose() }
             $t.key = $key
         }
