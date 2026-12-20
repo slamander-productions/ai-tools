@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+- Update: Fallback ueber Git, wenn das Repository privat ist.
+- Anleitung in PowerShell.
+
 ## 1.0.2
 - Anleitung: feste Pfade, aus jedem Ordner und mehrfach ausführbar.
 
