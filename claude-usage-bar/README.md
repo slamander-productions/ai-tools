@@ -29,7 +29,7 @@ Die Befehle (PowerShell) funktionieren aus jedem Ordner und können beliebig oft
 
 ## Tray-Icons
 
-Zusätzlich zur Leiste zeigt das Tool zwei Icons im Infobereich der Taskleiste, jeweils als **Kuchendiagramm**: Der gefüllte Teil (ab 12 Uhr im Uhrzeigersinn) ist der Verbrauch, der **weiße Punkt am Rand** zeigt, wie weit die Zeit schon ist. Liegt die Füllung vor dem Punkt, wird es knapp. Die Farbe ist die gleiche Ampel wie bei den Balken. Das Icon **ohne Ring** ist die 5-Stunden-Session, das Icon **mit hellem Ring** die Woche (Details im Tooltip). Die Icons überlagern kein Vollbild. Ein Linksklick blendet die Leiste ein oder aus, per Rechtsklick-Menü lassen sich Leiste und Icons einzeln abschalten.
+Zusätzlich zur Leiste zeigt das Tool zwei Icons im Infobereich der Taskleiste, jeweils als **Kuchendiagramm**: Der farbig gefüllte Teil (ab 12 Uhr im Uhrzeigersinn) ist der Verbrauch, der Rest ist hellgrau, der **schwarze Punkt mit weißem Rand** zeigt, wie weit die Zeit schon ist. Liegt die Füllung vor dem Punkt, wird es knapp. Die Farbe ist die gleiche Ampel wie bei den Balken. Das Icon **ohne Ring** ist die 5-Stunden-Session, das Icon **mit dunklem Ring** die Woche (Details im Tooltip). Die Icons überlagern kein Vollbild. Ein Linksklick blendet die Leiste ein oder aus, per Rechtsklick-Menü lassen sich Leiste und Icons einzeln abschalten.
 
 Windows 11 legt neue Icons zunächst hinter den Pfeil (`^`) im Infobereich. Zum dauerhaften Anzeigen ziehst du sie einmal aus dem Pfeil-Menü in die Taskleiste.
 
