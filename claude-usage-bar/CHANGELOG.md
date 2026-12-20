@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Fix: Update ueber Git brach wegen Git-Ausgabe auf stderr mit Fehler ab.
+
 ## 1.0.3
 - Update: Fallback ueber Git, wenn das Repository privat ist.
 - Anleitung in PowerShell.
